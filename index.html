@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="header-title">Student Attendance Tracker</h1>
+            <div class="header-actions">
+                <div class="role-switcher">
+                    <label for="roleSelect" class="form-label">Role:</label>
+                    <select id="roleSelect" class="form-control role-select">
+                        <option value="admin">Admin</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+                <div class="current-user">
+                    <span id="currentUser">Dr. Ramesh Kumar</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-menu">
+            <a href="#" class="sidebar-item active" data-module="dashboard">
+                <span class="sidebar-icon">📊</span>
+                <span class="sidebar-text">Dashboard</span>
+            </a>
+            <a href="#" class="sidebar-item" data-module="students">
+                <span class="sidebar-icon">👨‍🎓</span>
+                <span class="sidebar-text">Students</span>
+            </a>
+            <a href="#" class="sidebar-item" data-module="classes">
+                <span class="sidebar-icon">🏫</span>
+                <span class="sidebar-text">Classes</span>
+            </a>
+            <a href="#" class="sidebar-item" data-module="attendance">
+                <span class="sidebar-icon">✅</span>
+                <span class="sidebar-text">Attendance</span>
+            </a>
+            <a href="#" class="sidebar-item" data-module="reports">
+                <span class="sidebar-icon">📈</span>
+                <span class="sidebar-text">Reports</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Module -->
+        <div id="dashboard" class="module active">
+            <div class="module-header">
+                <h2>Dashboard Overview</h2>
+                <p class="text-secondary">Welcome back! Here's what's happening today.</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🎓</div>
+                    <div class="stat-content">
+                        <h3 id="totalStudents">12</h3>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <h3 id="todayPresent">0</h3>
+                        <p>Present Today</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-content">
+                        <h3 id="todayAbsent">0</h3>
+                        <p>Absent Today</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏖️</div>
+                    <div class="stat-content">
+                        <h3 id="todayLeave">0</h3>
+                        <p>On Leave</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-charts">
+                <div class="chart-container">
+                    <h3>Monthly Attendance Trends</h3>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <button class="btn btn--primary" onclick="switchModule('attendance')">Mark Attendance</button>
+                    <button class="btn btn--secondary" onclick="switchModule('students')">Add Student</button>
+                    <button class="btn btn--outline" onclick="switchModule('reports')">View Reports</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Module -->
+        <div id="students" class="module">
+            <div class="module-header">
+                <h2>Student Management</h2>
+                <button class="btn btn--primary" onclick="showAddStudentForm()">Add New Student</button>
+            </div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <input type="text" id="studentSearch" class="form-control" placeholder="Search students...">
+                    <select id="classFilter" class="form-control">
+                        <option value="">All Classes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table" id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Classes Module -->
+        <div id="classes" class="module">
+            <div class="module-header">
+                <h2>Class Management</h2>
+                <button class="btn btn--primary" onclick="showAddClassForm()">Add New Class</button>
+            </div>
+
+            <div class="classes-grid" id="classesGrid">
+            </div>
+        </div>
+
+        <!-- Attendance Module -->
+        <div id="attendance" class="module">
+            <div class="module-header">
+                <h2>Attendance Marking</h2>
+            </div>
+
+            <div class="attendance-tabs">
+                <button class="tab-btn active" onclick="switchAttendanceTab('individual')">Individual</button>
+                <button class="tab-btn" onclick="switchAttendanceTab('bulk')">Bulk</button>
+            </div>
+
+            <div id="individualAttendance" class="attendance-tab active">
+                <div class="attendance-form">
+                    <div class="form-group">
+                        <label class="form-label">Student</label>
+                        <select id="attendanceStudent" class="form-control">
+                            <option value="">Select Student</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" id="attendanceDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select id="attendanceStatus" class="form-control">
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                            <option value="Leave">Leave</option>
+                        </select>
+                    </div>
+                    <button class="btn btn--primary" onclick="markIndividualAttendance()">Mark Attendance</button>
+                </div>
+            </div>
+
+            <div id="bulkAttendance" class="attendance-tab">
+                <div class="bulk-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Class</label>
+                            <select id="bulkClass" class="form-control" onchange="loadClassStudents()">
+                                <option value="">Select Class</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="bulkDate" class="form-control">
+                        </div>
+                    </div>
+                    <div id="bulkStudentsList" class="bulk-students">
+                    </div>
+                    <button class="btn btn--primary" onclick="markBulkAttendance()" id="bulkSubmitBtn" disabled>Save Attendance</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Module -->
+        <div id="reports" class="module">
+            <div class="module-header">
+                <h2>Attendance Reports</h2>
+            </div>
+
+            <div class="report-filters">
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label class="form-label">Report Type</label>
+                        <select id="reportType" class="form-control" onchange="generateReport()">
+                            <option value="monthly">Monthly Summary</option>
+                            <option value="daily">Daily Report</option>
+                            <option value="class">Class-wise Summary</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Class</label>
+                        <select id="reportClass" class="form-control" onchange="generateReport()">
+                            <option value="">All Classes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Month</label>
+                        <input type="month" id="reportMonth" class="form-control" onchange="generateReport()">
+                    </div>
+                </div>
+                <button class="btn btn--outline" onclick="exportReport()">Export Report</button>
+            </div>
+
+            <div id="reportContent" class="report-content">
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="studentModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="studentModalTitle">Add Student</h3>
+                <button class="modal-close" onclick="closeModal('studentModal')">&times;</button>
+            </div>
+            <form id="studentForm" class="modal-body">
+                <input type="hidden" id="studentId">
+                <div class="form-group">
+                    <label class="form-label">Student ID</label>
+                    <input type="text" id="studentIdInput" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="studentName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="studentEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" id="studentPhone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" id="studentDob" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Class</label>
+                    <select id="studentClass" class="form-control" required>
+                        <option value="">Select Class</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="studentStatus" class="form-control" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" onclick="closeModal('studentModal')">Cancel</button>
+                <button type="submit" class="btn btn--primary" onclick="saveStudent()">Save Student</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="classModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="classModalTitle">Add Class</h3>
+                <button class="modal-close" onclick="closeModal('classModal')">&times;</button>
+            </div>
+            <form id="classForm" class="modal-body">
+                <input type="hidden" id="classId">
+                <div class="form-group">
+                    <label class="form-label">Class ID</label>
+                    <input type="text" id="classIdInput" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Class Name</label>
+                    <input type="text" id="className" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Section</label>
+                    <input type="text" id="classSection" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Class Teacher</label>
+                    <input type="text" id="classTeacher" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Academic Year</label>
+                    <input type="text" id="academicYear" class="form-control" required>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" onclick="closeModal('classModal')">Cancel</button>
+                <button type="submit" class="btn btn--primary" onclick="saveClass()">Save Class</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content">
+            <span id="notificationMessage"></span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
